@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人博客 - 技术爱好者</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 119, 198, 0.3), transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(120, 200, 255, 0.3), transparent 50%);
+            z-index: 0;
+        }
+        
+        /* 主要内容区 */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 个人资料区 */
+        .profile {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            margin-bottom: 20px;
+            padding: 30px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .profile:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(31, 38, 135, 0.5);
+        }
+        
+        .profile-avatar {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 30px;
+            margin-bottom: 20px;
+            border: 5px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.05) rotate(5deg);
+        }
+        
+        .profile-details {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .profile-name {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .profile-meta {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        .profile-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .profile-stat {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .contact-info {
+            margin-top: 15px;
+        }
+        
+        .email-link {
+            display: inline-flex;
+            align-items: center;
+            color: #667eea;
+            text-decoration: none;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .email-link:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .email-link svg {
+            margin-right: 8px;
+        }
+
+        .email-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 1000;
+        }
+
+        .email-modal.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .email-modal-content {
+            width: 100%;
+            max-width: 360px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.2);
+            padding: 28px 32px;
+            position: relative;
+            text-align: center;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        .email-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            border: none;
+            background: transparent;
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .email-close:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .email-modal h3 {
+            font-size: 20px;
+            margin-bottom: 14px;
+            color: #222;
+        }
+
+        .email-address {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 18px;
+            word-break: break-all;
+        }
+
+        .copy-email {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 15px;
+            letter-spacing: 0.5px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .copy-email:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(102, 126, 234, 0.4);
+        }
+
+        .copy-email:active {
+            transform: translateY(0);
+        }
+
+        .copy-email svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .email-toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 1100;
+            backdrop-filter: blur(10px);
+        }
+
+        .email-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        /* 文章列表区域 */
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            margin-bottom: 20px;
+            padding: 25px;
+        }
+        
+        .section-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* 文章列表 */
+        .article-list {
+            list-style: none;
+        }
+        
+        .article-item {
+            padding: 20px 0;
+            border-bottom: 1px solid #e8e8ed;
+            transition: padding-left 0.3s ease;
+        }
+
+        .article-item:hover {
+            padding-left: 10px;
+        }
+        
+        .article-item:last-child {
+            border-bottom: none;
+        }
+        
+        .article-title {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .article-title a {
+            color: #333;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        
+        .article-title a:hover {
+            color: #667eea;
+        }
+        
+        .article-excerpt {
+            color: #666;
+            font-size: 15px;
+            margin-bottom: 10px;
+            line-height: 1.7;
+        }
+        
+        .article-meta {
+            font-size: 13px;
+            color: #999;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* 文章详情页样式 */
+        .article-detail {
+            display: none;
+        }
+
+        .article-detail.active {
+            display: block;
+        }
+
+        .article-detail-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            overflow: hidden;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .article-header {
+            padding: 30px 32px 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 18px;
+            transition: color 0.2s ease;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .back-link:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .article-header h1 {
+            font-size: 30px;
+            margin: 0 0 16px;
+            line-height: 1.35;
+            color: #333;
+        }
+
+        .article-meta-detail {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .article-meta-detail span + span {
+            margin-left: 18px;
+        }
+
+        .article-content {
+            padding: 30px 32px 40px;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        .article-content h2 {
+            font-size: 22px;
+            margin: 40px 0 16px;
+            position: relative;
+            padding-left: 14px;
+            color: #333;
+        }
+
+        .article-content h2::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 4px;
+            height: 24px;
+            border-radius: 2px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .article-content p {
+            margin: 14px 0;
+            color: #444;
+        }
+
+        .article-content ul {
+            margin: 16px 0;
+            padding-left: 20px;
+        }
+
+        .article-content li {
+            margin: 10px 0;
+            color: #444;
+        }
+
+        .article-content code {
+            background: #f7f7f7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+        }
+
+        .article-content pre {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 18px 20px;
+            border-radius: 8px;
+            overflow: auto;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            margin: 20px 0;
+        }
+
+        .article-content .tips {
+            margin: 24px 0;
+            padding: 20px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            color: #333;
+            border-left: 4px solid #667eea;
+        }
+
+        .grid-demo {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 20px 0 30px;
+        }
+
+        .grid-demo span {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .profile {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 20px;
+            }
+            
+            .profile-avatar {
+                margin-right: 0;
+                width: 150px;
+                height: 150px;
+                margin: 0 auto 20px;
+            }
+            
+            .profile-stats {
+                gap: 20px;
+                width: 100%;
+                justify-content: space-around;
+            }
+
+            .grid-demo {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .article-header h1 {
+                font-size: 24px;
+            }
+
+            .article-content h2 {
+                font-size: 20px;
+            }
+
+            .article-content, .article-header {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 主页内容 -->
+    <div class="main" id="homePage">
+        <!-- 个人资料卡片 -->
+        <div class="profile">
+            <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&h=400&fit=crop" alt="个人头像" class="profile-avatar">
+            <div class="profile-details">
+                <div class="profile-name">技术爱好者</div>
+                <div class="profile-meta">
+                    IP 属地：北京市 | 加入时间：2020-01-15 | 码龄3年
+                </div>
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="stat-number">125,890</div>
+                        <div class="stat-label">总访问量</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="stat-number">42</div>
+                        <div class="stat-label">原创</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="stat-number">256</div>
+                        <div class="stat-label">粉丝</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="stat-number">58</div>
+                        <div class="stat-label">关注</div>
+                    </div>
+                </div>
+                <div class="contact-info">
+                    <div class="email-link" onclick="showEmail()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="16" rx="2" ry="2"></rect>
+                            <path d="M3 8l9 6 9-6"></path>
+                        </svg>
+                        联系邮箱
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 文章列表 -->
+        <div class="section">
+            <div class="section-title">原创文章</div>
+            <ul class="article-list">
+                <li class="article-item" data-date="2023-05-18">
+                    <div class="article-title">
+                        <a href="#" onclick="showArticle('article1'); return false;">JavaScript 异步编程全解析：从回调到Promise再到Async/Await</a>
+                    </div>
+                    <div class="article-excerpt">
+                        本文详细讲解JavaScript异步编程的发展历程，从最基础的回调函数到现代的Promise和Async/Await语法，帮助开发者彻底理解异步编程的精髓。
+                    </div>
+                    <div class="article-meta">
+                        <span>2023-05-18</span>
+                        <span>阅读 2.5k · 评论 12 · 点赞 45</span>
+                    </div>
+                </li>
+                <li class="article-item" data-date="2023-04-22">
+                    <div class="article-title">
+                        <a href="#" onclick="showArticle('article2'); return false;">React Hooks 完全指南：从基础到高级用法</a>
+                    </div>
+                    <div class="article-excerpt">
+                        深入探讨React Hooks的设计理念和使用场景，包含useState、useEffect等基础Hook的用法，以及自定义Hook的创建和高级模式。
+                    </div>
+                    <div class="article-meta">
+                        <span>2023-04-22</span>
+                        <span>阅读 3.1k · 评论 18 · 点赞 67</span>
+                    </div>
+                </li>
+                <li class="article-item" data-date="2023-03-15">
+                    <div class="article-title">
+                        <a href="#" onclick="showArticle('article3'); return false;">CSS Grid 布局实战：构建复杂响应式布局</a>
+                    </div>
+                    <div class="article-excerpt">
+                        通过实际案例讲解CSS Grid布局的核心概念和使用技巧，展示如何用Grid快速构建各种复杂的响应式页面布局，提升布局效率。
+                    </div>
+                    <div class="article-meta">
+                        <span>2023-03-15</span>
+                        <span>阅读 1.8k · 评论 9 · 点赞 32</span>
+                    </div>
+                </li>
+                <li class="article-item" data-date="2023-02-08">
+                    <div class="article-title">
+                        <a href="#" onclick="showArticle('article4'); return false;">Node.js 性能优化技巧：从理论到实践</a>
+                    </div>
+                    <div class="article-excerpt">
+                        分享Node.js应用性能优化的实用技巧，包括内存管理、异步编程模式、集群模式和数据库操作优化等多个方面的实践经验。
+                    </div>
+                    <div class="article-meta">
+                        <span>2023-02-08</span>
+                        <span>阅读 2.2k · 评论 15 · 点赞 51</span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 文章详情页1 -->
+    <div class="main article-detail" id="article1">
+        <article class="article-detail-card">
+            <header class="article-header">
+                <a class="back-link" href="#" onclick="showHome(); return false;">← 返回博客主页</a>
+                <h1>JavaScript 异步编程全解析：从回调到 Promise 再到 Async/Await</h1>
+                <div class="article-meta-detail">
+                    <span>发布于 2023-05-18</span>
+                    <span>阅读 2.5k · 评论 12 · 点赞 45</span>
+                </div>
+            </header>
+            <div class="article-content">
+                <p>JavaScript 的异步编程能力是前端工程师必须掌握的核心技能之一。从最早的回调函数到 Promise，再到现代的 Async/Await 语法，异步编程的演进大幅提升了代码的可读性与可维护性。</p>
+
+                <h2>回调函数的时代</h2>
+                <p>在早期的 JavaScript 中，我们常常通过回调函数来处理异步任务，例如 Ajax 请求、定时器等。这种方式虽然简单，却容易陷入回调地狱（Callback Hell）。</p>
+                <pre><code>requestData(url, function onSuccess(data) {
+    parseData(data, function onParse(result) {
+        render(result, function onRender() {
+            console.log('任务完成');
+        });
+    });
+});</code></pre>
+
+                <h2>Promise 的引入</h2>
+                <p>ES6 引入的 Promise 将异步操作结果抽象为一个状态机，让链式调用成为可能，并提供了错误捕获机制。通过 <code>.then</code> 和 <code>.catch</code>，我们可以将复杂的回调结构拉平成线性的流程。</p>
+
+                <h2>Async/Await 的语法糖</h2>
+                <p>Async/Await 进一步封装了 Promise，让异步代码看起来像同步代码。使用 <code>await</code> 可以暂停函数执行，等待 Promise 结果返回，从而显著提升了可读性。</p>
+                <pre><code>async function fetchProfile() {
+    try {
+        const res = await fetch('/api/profile');
+        const profile = await res.json();
+        renderProfile(profile);
+    } catch (error) {
+        console.error('获取数据失败', error);
+    }
+}</code></pre>
+
+                <h2>总结</h2>
+                <p>理解异步编程模型的演进有助于我们在不同场景下做出最合适的选择。在实际项目中，可以结合业务复杂度与团队经验，选择回调函数、Promise 或 Async/Await 的最佳组合。</p>
+            </div>
+        </article>
+    </div>
+
+    <!-- 文章详情页2 -->
+    <div class="main article-detail" id="article2">
+        <article class="article-detail-card">
+            <header class="article-header">
+                <a class="back-link" href="#" onclick="showHome(); return false;">← 返回博客主页</a>
+                <h1>React Hooks 完全指南：从基础到高级用法</h1>
+                <div class="article-meta-detail">
+                    <span>发布于 2023-04-22</span>
+                    <span>阅读 3.1k · 评论 18 · 点赞 67</span>
+                </div>
+            </header>
+            <div class="article-content">
+                <p>React Hooks 让函数组件具备了状态与生命周期等能力，使得组件逻辑的复用更加轻松。在本指南中，我们将从核心 API 出发，逐步探索自定义 Hook 和高级用法。</p>
+
+                <h2>核心 Hook</h2>
+                <ul>
+                    <li><strong>useState</strong>：为函数组件提供状态管理能力。</li>
+                    <li><strong>useEffect</strong>：处理副作用逻辑，如数据请求、订阅与清理。</li>
+                    <li><strong>useContext</strong>：共享状态，避免多层组件的 props 传递。</li>
+                </ul>
+
+                <h2>自定义 Hook</h2>
+                <p>当一段复用逻辑涉及多个 Hook 时，可以抽离成自定义 Hook。命名需以 <code>use</code> 开头，内部依旧遵循 Hook 的调用规则。</p>
+                <pre><code>function useWindowWidth() {
+    const [width, setWidth] = useState(window.innerWidth);
+
+    useEffect(() => {
+        const handler = () => setWidth(window.innerWidth);
+        window.addEventListener('resize', handler);
+        return () => window.removeEventListener('resize', handler);
+    }, []);
+
+    return width;
+}</code></pre>
+
+                <h2>高级技巧</h2>
+                <p>React 还提供了 <code>useMemo</code>、<code>useCallback</code> 等优化性能的 Hook，配合 <code>useReducer</code>、<code>useImperativeHandle</code> 等 API 可以构建出复杂但清晰的状态管理方案。</p>
+
+                <h2>最佳实践</h2>
+                <p>在使用 Hooks 时应遵循两条基本规则：只在最顶层调用 Hook、只在 React 函数组件或自定义 Hook 中调用。配合 ESLint 插件可以自动检测潜在违规。</p>
+            </div>
+        </article>
+    </div>
+
+    <!-- 文章详情页3 -->
+    <div class="main article-detail" id="article3">
+        <article class="article-detail-card">
+            <header class="article-header">
+                <a class="back-link" href="#" onclick="showHome(); return false;">← 返回博客主页</a>
+                <h1>CSS Grid 布局实战：构建复杂响应式布局</h1>
+                <div class="article-meta-detail">
+                    <span>发布于 2023-03-15</span>
+                    <span>阅读 1.8k · 评论 9 · 点赞 32</span>
+                </div>
+            </header>
+            <div class="article-content">
+                <p>CSS Grid 是一套强大的二维网格布局系统，既适用于整体页面布局，也适用于局部内容排版。通过合理设计网格轨道，我们可以快速搭建出灵活而稳定的响应式布局。</p>
+
+                <h2>核心概念</h2>
+                <p>Grid 布局由容器与网格项组成。通过 <code>grid-template-columns</code> 与 <code>grid-template-rows</code> 定义网格轨道，使用 <code>gap</code> 设置网格间距。</p>
+
+                <h2>一个简单的示例</h2>
+                <pre><code>.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}</code></pre>
+                <div class="grid-demo">
+                    <span>1</span>
+                    <span>2</span>
+                    <span>3</span>
+                    <span>4</span>
+                </div>
+
+                <h2>构建响应式布局</h2>
+                <p>结合媒体查询与 <code>auto-fit</code>/<code>auto-fill</code> 等关键字，可以创建具备自适应列数的布局。在实际项目中，与 Flexbox 搭配使用往往能取得更好的效果。</p>
+
+                <h2>总结</h2>
+                <p>掌握 CSS Grid 能极大提升布局效率。建议从简单案例入手，逐步尝试 <code>grid-area</code>、<code>fr</code> 单位等高级特性，加深理解后再应用于大型项目。</p>
+            </div>
+        </article>
+    </div>
+
+    <!-- 文章详情页4 -->
+    <div class="main article-detail" id="article4">
+        <article class="article-detail-card">
+            <header class="article-header">
+                <a class="back-link" href="#" onclick="showHome(); return false;">← 返回博客主页</a>
+                <h1>Node.js 性能优化技巧：从理论到实践</h1>
+                <div class="article-meta-detail">
+                    <span>发布于 2023-02-08</span>
+                    <span>阅读 2.2k · 评论 15 · 点赞 51</span>
+                </div>
+            </header>
+            <div class="article-content">
+                <p>Node.js 以事件驱动与非阻塞 I/O 著称，但在实际项目中仍需通过合理的架构设计与监控手段来保持高性能。本篇文章总结了若干实用技巧，帮助你快速定位瓶颈与优化关键路径。</p>
+
+                <h2>监控与基线</h2>
+                <p>优化的第一步是建立可靠的监控体系。可结合 <code>prom-client</code>、APM 服务、系统层监控等工具收集指标，形成性能基线，便于持续跟踪。</p>
+
+                <h2>事件循环与阻塞</h2>
+                <p>了解事件循环的工作原理，有助于避免耗时计算阻塞主线程。对于 CPU 密集型任务，可使用 <code>worker_threads</code> 或外部服务进行分担。</p>
+
+                <h2>数据库与缓存</h2>
+                <p>数据库访问往往是 Node.js 应用的性能瓶颈。通过连接池、读写分离与缓存策略可以有效降低响应时间，并减少重复查询。</p>
+
+                <div class="tips">提示：合理使用缓存时请注意数据一致性，可设计失效策略或引入消息队列协助同步。</div>
+
+                <h2>集群与扩展</h2>
+                <p>利用 <code>cluster</code> 模块或进程管理器（如 PM2）可以充分利用多核 CPU 资源。配合负载均衡与容器编排平台，可实现弹性扩缩容。</p>
+
+                <h2>总结</h2>
+                <p>Node.js 性能优化是一个持续迭代的过程，需要监控、工具与团队协作。建立良好的性能文化，才能在业务快速发展的同时保持服务稳定。</p>
+            </div>
+        </article>
+    </div>
+
+    <!-- 邮箱弹窗 -->
+    <div class="email-modal" id="emailModal" role="dialog" aria-modal="true" aria-labelledby="emailModalTitle">
+        <div class="email-modal-content">
+            <button class="email-close" type="button" aria-label="关闭" onclick="hideEmail()">×</button>
+            <h3 id="emailModalTitle">联系我</h3>
+            <div class="email-address" id="emailAddress"></div>
+            <button class="copy-email" type="button" onclick="copyEmail()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                复制邮箱
+            </button>
+        </div>
+    </div>
+
+    <!-- 复制成功提示 -->
+    <div class="email-toast" id="emailToast">邮箱地址已复制</div>
+
+    <script>
+        const emailAddress = "1944654283@qq.com";
+        const emailModal = document.getElementById('emailModal');
+        const emailAddressText = document.getElementById('emailAddress');
+        const emailToast = document.getElementById('emailToast');
+
+        function showEmail() {
+            emailAddressText.textContent = emailAddress;
+            emailModal.classList.add('visible');
+        }
+
+        function hideEmail() {
+            emailModal.classList.remove('visible');
+        }
+
+        function copyEmail() {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(emailAddress).then(showCopiedToast).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        }
+
+        function fallbackCopy() {
+            const textarea = document.createElement('textarea');
+            textarea.value = emailAddress;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showCopiedToast();
+            } catch (err) {
+                console.error('复制失败', err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showCopiedToast() {
+            emailToast.classList.add('show');
+            setTimeout(() => {
+                emailToast.classList.remove('show');
+            }, 2000);
+        }
+
+        emailModal.addEventListener('click', (event) => {
+            if (event.target === emailModal) {
+                hideEmail();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && emailModal.classList.contains('visible')) {
+                hideEmail();
+            }
+        });
+
+        // 页面切换功能
+        function showHome() {
+            document.getElementById('homePage').style.display = 'block';
+            document.querySelectorAll('.article-detail').forEach(el => {
+                el.classList.remove('active');
+                el.style.display = 'none';
+            });
+            window.scrollTo(0, 0);
+        }
+
+        function showArticle(articleId) {
+            document.getElementById('homePage').style.display = 'none';
+            document.querySelectorAll('.article-detail').forEach(el => {
+                el.classList.remove('active');
+                el.style.display = 'none';
+            });
+            const targetArticle = document.getElementById(articleId);
+            if (targetArticle) {
+                targetArticle.classList.add('active');
+                targetArticle.style.display = 'block';
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // 文章自动排序功能：按日期降序排列（新文章在前）
+        function sortArticles() {
+            const articleList = document.querySelector('.article-list');
+            const articles = Array.from(articleList.querySelectorAll('.article-item'));
+            
+            articles.sort((a, b) => {
+                const dateA = new Date(a.getAttribute('data-date'));
+                const dateB = new Date(b.getAttribute('data-date'));
+                return dateB - dateA; // 降序：新日期在前
+            });
+            
+            // 清空列表并重新添加排序后的文章
+            articleList.innerHTML = '';
+            articles.forEach(article => articleList.appendChild(article));
+        }
+
+        // 页面加载完成后自动排序
+        document.addEventListener('DOMContentLoaded', sortArticles);
+    </script>
+</body>
+</html>
